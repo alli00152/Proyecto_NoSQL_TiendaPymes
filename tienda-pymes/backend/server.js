@@ -8,6 +8,7 @@ const mongoose = require('mongoose');
 const productoRoutes = require('./routes/productoRoutes');
 const categoriaRoutes = require('./routes/categoriaRoutes');
 const reporteRoutes = require('./routes/reporteRoutes');
+const pedidoRoutes = require('./routes/pedidoRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -22,6 +23,7 @@ app.get('/', (req, res) => res.json({ mensaje: 'API tienda_pymes funcionando' })
 app.use('/api/productos', productoRoutes);
 app.use('/api/categorias', categoriaRoutes);
 app.use('/api/reportes', reporteRoutes);
+app.use('/api/pedidos', pedidoRoutes);
 
 // 404 y manejo de errores (siempre responden { error })
 app.use((req, res) => res.status(404).json({ error: 'Ruta no encontrada' }));
