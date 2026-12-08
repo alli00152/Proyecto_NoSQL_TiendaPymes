@@ -23,8 +23,24 @@ const jsonOpts = (method, body) => ({
   method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
 });
 
+// Convierte los filtros en un query string, como "?q=camisa&min=10000".
+// Los filtros vacíos no se mandan
+function armarQuery(filtros) {
+  const params = new URLSearchParams();
+  for (const [clave, valor] of Object.entries(filtros || {})) {
+    if (valor !== undefined && valor !== null && String(valor).trim() !== '') {
+      params.set(clave, String(valor).trim());
+    }
+  }
+  const texto = params.toString();
+  if (texto === '') {
+    return '';
+  }
+  return `?${texto}`;
+}
+
 const api = {
-  listar: async () => (USE_MOCK ? [...mockProductos] : pedir(`${API_URL}/productos`)),
+  listar: async (filtros) => (USE_MOCK ? [...mockProductos] : pedir(`${API_URL}/productos${armarQuery(filtros)}`)),
   categorias: async () => (USE_MOCK ? [...mockCategorias] : pedir(`${API_URL}/categorias`)),
   crear: async (p) => {
     if (USE_MOCK) { p._id = String(Date.now()); mockProductos.push(p); return p; }
@@ -106,13 +122,27 @@ function renderTabla() {
 }
 
 function renderCategorias() {
-  $('categoriaId').innerHTML = '<option value="">Sin categoría</option>' +
-    categorias.map((c) => `<option value="${escapar(c._id)}">${escapar(c.nombre)}</option>`).join('');
+  const opciones = categorias.map((c) => `<option value="${escapar(c._id)}">${escapar(c.nombre)}</option>`).join('');
+  $('categoriaId').innerHTML = '<option value="">Sin categoría</option>' + opciones;
+  // El select del buscador conserva la categoría elegida al recargar la lista
+  const elegida = $('filtroCategoria').value;
+  $('filtroCategoria').innerHTML = '<option value="">Todas</option>' + opciones;
+  $('filtroCategoria').value = elegida;
+}
+
+// Lee lo que el usuario escribió en el buscador
+function leerFiltros() {
+  return {
+    q: $('busqueda').value,
+    categoriaId: $('filtroCategoria').value,
+    min: $('precioMin').value,
+    max: $('precioMax').value,
+  };
 }
 
 async function cargar() {
   try {
-    [productos, categorias] = await Promise.all([api.listar(), api.categorias().catch(() => [])]);
+    [productos, categorias] = await Promise.all([api.listar(leerFiltros()), api.categorias().catch(() => [])]);
     renderCategorias();
     renderTabla();
   } catch (err) {
@@ -171,6 +201,17 @@ form.addEventListener('submit', async (e) => {
 });
 
 $('btnCancelar').addEventListener('click', limpiarFormulario);
+
+// Buscador: al enviar el formulario se vuelve a pedir la lista con los filtros
+$('formBusqueda').addEventListener('submit', (e) => {
+  e.preventDefault();
+  cargar();
+});
+
+$('btnLimpiarBusqueda').addEventListener('click', () => {
+  $('formBusqueda').reset();
+  cargar();
+});
 
 // Delegación de eventos para los botones de la tabla
 $('tablaProductos').addEventListener('click', async (e) => {

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tienda Pymes - Cupones</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="styles.css" rel="stylesheet" />
+</head>
+<body class="bg-light d-flex flex-column min-vh-100" data-requiere="cupones:gestionar">
+
+  <nav class="navbar navbar-expand-md navbar-dark bg-tienda mb-4 shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-semibold" href="tienda.html">
+        <i class="fa-solid fa-store me-2" aria-hidden="true"></i>Tienda Pymes
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+              aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menuPrincipal">
+        <ul class="navbar-nav ms-auto gap-md-1"></ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container flex-grow-1">
+    <h1 class="h3 mb-3">Cupones de descuento</h1>
+    <div id="mensaje"></div>
+
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <form class="card shadow-sm" id="formCupon" novalidate>
+          <div class="card-header">Nuevo cupón</div>
+          <div class="card-body">
+            <label class="form-label" for="codigo">Código</label>
+            <input class="form-control mb-2" id="codigo" placeholder="VERANO15" />
+            <label class="form-label" for="tipo">Tipo</label>
+            <select class="form-select mb-2" id="tipo"><option value="PORCENTAJE">Porcentaje (%)</option><option value="MONTO_FIJO">Monto fijo (₡)</option></select>
+            <label class="form-label" for="valor">Valor</label>
+            <input type="number" class="form-control mb-2" id="valor" min="1" />
+            <label class="form-label" for="montoMinimo">Compra mínima (₡, opcional)</label>
+            <input type="number" class="form-control mb-2" id="montoMinimo" min="0" />
+            <label class="form-label" for="usosMaximos">Usos máximos (opcional)</label>
+            <input type="number" class="form-control mb-2" id="usosMaximos" min="1" />
+            <label class="form-label" for="vigenteHasta">Vigente hasta</label>
+            <input type="date" class="form-control mb-3" id="vigenteHasta" />
+            <button class="btn btn-primary w-100" type="submit">Crear cupón</button>
+          </div>
+        </form>
+      </div>
+      <div class="col-lg-8">
+        <div class="card shadow-sm"><div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead><tr><th>Código</th><th>Descuento</th><th>Mínimo</th><th>Usos</th><th>Vence</th><th>Estado</th></tr></thead>
+            <tbody id="tablaCupones"></tbody>
+          </table>
+        </div></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="auth.js"></script>
+  <script src="cupones.js"></script>
+</body>
+</html>

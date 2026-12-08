@@ -3,11 +3,12 @@
 const mongoose = require('mongoose');
 const ProductoService = require('../services/productoService');
 const manejarError = require('../utils/manejarError');
+const auditar = require('../utils/auditoria');
 
 class ProductoController {
     async getProductos(req, res) {
         try {
-            const productos = await ProductoService.getProductos();
+            const productos = await ProductoService.getProductos(req.query);
             res.json(productos);
         } catch (err) {
             manejarError(res, err);
@@ -32,6 +33,7 @@ class ProductoController {
     async createProducto(req, res) {
         try {
             const producto = await ProductoService.createProducto(req.body);
+            await auditar({ usuarioId: req.usuario.id, ip: req.ip, operacion: 'CREAR_PRODUCTO', entidad: 'productos', entidadId: producto._id });
             res.status(201).json(producto);
         } catch (err) {
             manejarError(res, err);
@@ -47,6 +49,7 @@ class ProductoController {
             if (!producto) {
                 return res.status(404).json({ error: 'Producto no encontrado' });
             }
+            await auditar({ usuarioId: req.usuario.id, ip: req.ip, operacion: 'ACTUALIZAR_PRODUCTO', entidad: 'productos', entidadId: producto._id });
             res.json(producto);
         } catch (err) {
             manejarError(res, err);
@@ -62,6 +65,7 @@ class ProductoController {
             if (!producto) {
                 return res.status(404).json({ error: 'Producto no encontrado' });
             }
+            await auditar({ usuarioId: req.usuario.id, ip: req.ip, operacion: 'ELIMINAR_PRODUCTO', entidad: 'productos', entidadId: producto._id });
             res.json({ mensaje: 'Eliminado' });
         } catch (err) {
             manejarError(res, err);

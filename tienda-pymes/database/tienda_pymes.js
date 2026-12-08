@@ -127,15 +127,15 @@ db.createCollection("auditoria", { validator: { $jsonSchema: {
 // ---------------------------------------------------------------------
 db.roles.insertMany([
   { _id: idRolAdmin, nombre: "administrador", descripcion: "Gestiona la plataforma", permisos: ["*"] },
-  { _id: idRolVend,  nombre: "vendedor", descripcion: "Dueño o personal de un comercio", permisos: ["productos:*", "inventario:*", "pedidos:leer", "pedidos:actualizar"] },
-  { _id: idRolCli,   nombre: "cliente", descripcion: "Comprador", permisos: ["carrito:*", "pedidos:crear", "pedidos:leer_propios", "resenas:crear"] },
-  { _id: idRolSop,   nombre: "soporte", descripcion: "Atención al cliente", permisos: ["pedidos:leer", "usuarios:leer"] }
+  { _id: idRolVend,  nombre: "vendedor", descripcion: "Dueño o personal de un comercio", permisos: ["productos:*", "categorias:gestionar", "inventario:*", "pedidos:leer", "pedidos:actualizar", "pagos:leer", "pagos:confirmar", "envios:gestionar", "cupones:gestionar", "reportes:leer"] },
+  { _id: idRolCli,   nombre: "cliente", descripcion: "Comprador", permisos: ["carrito:*", "pedidos:crear", "pedidos:leer_propios", "pagos:crear", "resenas:crear"] },
+  { _id: idRolSop,   nombre: "soporte", descripcion: "Atención al cliente", permisos: ["pedidos:leer", "pagos:leer", "usuarios:leer", "reportes:leer"] }
 ]);
 
 db.usuarios.insertMany([
-  { _id: idUsrAdmin, correo: "admin@tiendapymes.cr", passwordHash: "$2b$10$adminHashEjemplo000000000000000000000000000000000000", rolId: idRolAdmin, estado: "ACTIVO", creadoEn: ISODate("2026-09-01T08:00:00Z") },
-  { _id: idUsrVend,  correo: "ventas@modanova.cr",   passwordHash: "$2b$10$vendHashEjemplo0000000000000000000000000000000000000", rolId: idRolVend,  estado: "ACTIVO", creadoEn: ISODate("2026-09-05T10:30:00Z") },
-  { _id: idUsrCli,   correo: "maria.rojas@correo.com", passwordHash: "$2b$10$cliHashEjemplo00000000000000000000000000000000000000", rolId: idRolCli, estado: "ACTIVO", creadoEn: ISODate("2026-09-20T14:15:00Z") }
+  { _id: idUsrAdmin, correo: "admin@tiendapymes.cr", passwordHash: "$2a$10$cQxV6VXU7xudyDoWZKQ7S.XWXHLDUaez0vH3b8ajpy5jf5j83vE8m", rolId: idRolAdmin, estado: "ACTIVO", creadoEn: ISODate("2026-09-01T08:00:00Z") },
+  { _id: idUsrVend,  correo: "ventas@modanova.cr",   passwordHash: "$2a$10$msTbY4GsybZIHnxJ/QCuauB7CHQIs01QPAeLrWBNVE57yg0bq0qHe", rolId: idRolVend,  estado: "ACTIVO", creadoEn: ISODate("2026-09-05T10:30:00Z") },
+  { _id: idUsrCli,   correo: "maria.rojas@correo.com", passwordHash: "$2a$10$mSNRWrqonDw7i9Q4lPkbj.oYBxYcxvHb6nTzP7Ebs2o07q3FaOn1i", rolId: idRolCli, estado: "ACTIVO", creadoEn: ISODate("2026-09-20T14:15:00Z") }
 ]);
 
 db.clientes.insertOne({
@@ -252,12 +252,13 @@ db.pedidos.createIndex({ clienteId: 1, estado: 1 }, { name: "ix_pedidos_cliente_
 db.pagos.createIndex({ pedidoId: 1 });
 db.envios.createIndex({ pedidoId: 1 });
 db.resenas.createIndex({ productoId: 1, fecha: -1 });
+db.resenas.createIndex({ productoId: 1, clienteId: 1 }, { unique: true, name: "uq_resena_producto_cliente" }); // una reseña por cliente y producto
 db.carritos.createIndex({ expiraEn: 1 }, { expireAfterSeconds: 0, name: "ttl_carritos_expiraEn" });
 db.auditoria.createIndex({ usuarioId: 1, fecha: -1 });
 db.categorias.createIndex({ padreId: 1, nombre: 1 }, { unique: true, name: "ux_categorias_padre_nombre" });
-// Opcional: índice de texto para un buscador de productos (búsqueda por palabras).
-// Descomentar si se implementa la búsqueda en la API.
-// db.productos.createIndex({ nombre: "text", descripcion: "text" }, { name: "tx_productos_busqueda", default_language: "spanish" });
+// Índice de texto para el buscador de productos (búsqueda por palabras).
+// El nombre pesa 5 veces más que la descripción al ordenar los resultados.
+db.productos.createIndex({ nombre: "text", descripcion: "text" }, { name: "tx_productos_busqueda", default_language: "spanish", weights: { nombre: 5, descripcion: 1 } });
 
 // ---------------------------------------------------------------------
 // 4) VERIFICACIÓN (resultado para captura)

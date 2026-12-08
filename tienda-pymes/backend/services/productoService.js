@@ -90,6 +90,33 @@ function validarStock(stock) {
     return valor;
 }
 
+// Arma el filtro de precio ($gte / $lte) con los valores min y max que vienen del query string.
+// Devuelve null si no se pidio ningun limite
+function rangoDePrecio(min, max) {
+    const rango = {};
+    if (min !== undefined && String(min).trim() !== '') {
+        const numero = Number(min);
+        if (!Number.isFinite(numero) || numero < 0) {
+            throw errorDeNegocio(400, 'El precio mínimo debe ser un número mayor o igual a 0');
+        }
+        rango.$gte = numero;
+    }
+    if (max !== undefined && String(max).trim() !== '') {
+        const numero = Number(max);
+        if (!Number.isFinite(numero) || numero < 0) {
+            throw errorDeNegocio(400, 'El precio máximo debe ser un número mayor o igual a 0');
+        }
+        rango.$lte = numero;
+    }
+    if (rango.$gte !== undefined && rango.$lte !== undefined && rango.$gte > rango.$lte) {
+        throw errorDeNegocio(400, 'El precio mínimo no puede ser mayor que el máximo');
+    }
+    if (Object.keys(rango).length === 0) {
+        return null;
+    }
+    return rango;
+}
+
 // Devuelve el id del primer comercio activo: el front no elige comercio
 async function comercioActivo() {
     const comercio = await Comercio.findOne({ estado: 'ACTIVO' });
@@ -165,21 +192,80 @@ async function guardarExistencias(productoId, sku, stock) {
 // ---------------------------------------------------------------------
 
 class ProductoService {
-    // Devuelve todos los productos, del mas nuevo al mas viejo, con el stock de cada variante
-    async getProductos() {
-        const productos = await Producto.aggregate([
+    // Devuelve los productos con el stock de cada variante. Sin filtros, del mas nuevo al
+    // mas viejo. Los filtros son opcionales y vienen del query string:
+    //   q           busca por palabras en nombre y descripcion (indice de texto)
+    //   categoriaId solo los productos de esa categoria
+    //   min, max    rango de precio
+    //   activo      "true" o "false"
+    async getProductos(filtros) {
+        let f = filtros;
+        if (!f) {
+            f = {};
+        }
+
+        // Aqui se juntan todas las condiciones que pidio el usuario
+        const condicion = {};
+        let buscando = false;
+
+        if (f.q !== undefined && String(f.q).trim() !== '') {
+            // $text usa el indice de texto tx_productos_busqueda
+            condicion.$text = { $search: String(f.q).trim() };
+            buscando = true;
+        }
+        if (f.categoriaId) {
+            if (!mongoose.Types.ObjectId.isValid(f.categoriaId)) {
+                throw errorDeNegocio(400, 'La categoría indicada no es válida');
+            }
+            condicion.categoriaId = new mongoose.Types.ObjectId(f.categoriaId);
+        }
+        const rango = rangoDePrecio(f.min, f.max);
+        if (rango) {
+            condicion['precio.monto'] = rango;
+        }
+        if (f.activo === 'true') {
+            condicion.activo = true;
+        }
+        if (f.activo === 'false') {
+            condicion.activo = false;
+        }
+
+        const etapas = [];
+        // $match va primero: $text solo funciona como primera etapa del pipeline
+        if (Object.keys(condicion).length > 0) {
+            etapas.push({ $match: condicion });
+        }
+        if (buscando) {
+            // textScore dice que tan bien coincide cada producto con las palabras buscadas
+            etapas.push({ $addFields: { relevancia: { $meta: 'textScore' } } });
+            // los que mas coinciden, primero
+            etapas.push({ $sort: { relevancia: -1 } });
+            // la relevancia solo sirve para ordenar: no se devuelve
+            etapas.push({ $project: { relevancia: 0 } });
+        } else {
             // del mas nuevo al mas viejo
-            { $sort: { creadoEn: -1 } },
-            // trae las filas de inventario de cada producto, para sacarles las existencias
-            {
-                $lookup: {
-                    from: 'inventario',
-                    localField: '_id',
-                    foreignField: 'productoId',
-                    as: 'inventario',
-                },
+            etapas.push({ $sort: { creadoEn: -1 } });
+        }
+        // trae las filas de inventario de cada producto, para sacarles las existencias
+        etapas.push({
+            $lookup: {
+                from: 'inventario',
+                localField: '_id',
+                foreignField: 'productoId',
+                as: 'inventario',
             },
-        ]);
+        });
+
+        let productos = [];
+        try {
+            productos = await Producto.aggregate(etapas);
+        } catch (err) {
+            // 27 = MongoDB no encontro el indice de texto
+            if (err.code === 27) {
+                throw errorDeNegocio(500, 'Falta el índice de texto de productos. Créelo en la base (ver instrucciones del buscador).');
+            }
+            throw err;
+        }
         const lista = [];
         for (const producto of productos) {
             lista.push(conStock(producto));

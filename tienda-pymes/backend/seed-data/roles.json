@@ -1,49 +1,43 @@
 [
   {
-    "_id": {
-      "$oid": "675000000000000000000a01"
-    },
+    "_id": { "$oid": "675000000000000000000a01" },
     "nombre": "administrador",
     "descripcion": "Gestiona la plataforma",
-    "permisos": [
-      "*"
-    ]
+    "permisos": ["*"]
   },
   {
-    "_id": {
-      "$oid": "675000000000000000000a02"
-    },
+    "_id": { "$oid": "675000000000000000000a02" },
     "nombre": "vendedor",
     "descripcion": "Dueño o personal de un comercio",
     "permisos": [
       "productos:*",
+      "categorias:gestionar",
       "inventario:*",
       "pedidos:leer",
-      "pedidos:actualizar"
+      "pedidos:actualizar",
+      "pagos:leer",
+      "pagos:confirmar",
+      "envios:gestionar",
+      "cupones:gestionar",
+      "reportes:leer"
     ]
   },
   {
-    "_id": {
-      "$oid": "675000000000000000000a03"
-    },
+    "_id": { "$oid": "675000000000000000000a03" },
     "nombre": "cliente",
     "descripcion": "Comprador",
     "permisos": [
       "carrito:*",
       "pedidos:crear",
       "pedidos:leer_propios",
+      "pagos:crear",
       "resenas:crear"
     ]
   },
   {
-    "_id": {
-      "$oid": "675000000000000000000a04"
-    },
+    "_id": { "$oid": "675000000000000000000a04" },
     "nombre": "soporte",
     "descripcion": "Atención al cliente",
-    "permisos": [
-      "pedidos:leer",
-      "usuarios:leer"
-    ]
+    "permisos": ["pedidos:leer", "pagos:leer", "usuarios:leer", "reportes:leer"]
   }
 ]

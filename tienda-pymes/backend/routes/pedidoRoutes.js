@@ -3,8 +3,12 @@
 const express = require('express');
 const router = express.Router();
 const PedidoController = require('../controllers/pedidoController');
+const { autenticar, permiso } = require('../middleware/auth');
 
-router.get('/', PedidoController.getPedidos);
-router.post('/', PedidoController.createPedido);
+// El servicio decide si el usuario ve todos los pedidos (personal) o solo los suyos (cliente)
+router.get('/', autenticar, PedidoController.getPedidos);
+router.post('/', autenticar, permiso('pedidos:crear'), PedidoController.createPedido);
+// Cancelar: el dueño del pedido o el personal. El servicio revisa quien es
+router.put('/:id/cancelar', autenticar, PedidoController.cancelarPedido);
 
 module.exports = router;

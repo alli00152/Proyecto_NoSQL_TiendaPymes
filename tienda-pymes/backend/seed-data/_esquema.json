@@ -248,6 +248,20 @@
           "variantes.sku": 1
         },
         "options": {}
+      },
+      {
+        "keys": {
+          "nombre": "text",
+          "descripcion": "text"
+        },
+        "options": {
+          "name": "tx_productos_busqueda",
+          "default_language": "spanish",
+          "weights": {
+            "nombre": 5,
+            "descripcion": 1
+          }
+        }
       }
     ]
   },
@@ -513,6 +527,16 @@
           "fecha": -1
         },
         "options": {}
+      },
+      {
+        "keys": {
+          "productoId": 1,
+          "clienteId": 1
+        },
+        "options": {
+          "unique": true,
+          "name": "uq_resena_producto_cliente"
+        }
       }
     ]
   },

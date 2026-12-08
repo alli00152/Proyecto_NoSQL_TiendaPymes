@@ -59,6 +59,22 @@ class ReporteController {
         }
     }
 
+    async getResenasPorProducto(req, res) {
+        try {
+            res.json(await ReporteService.getResenasPorProducto());
+        } catch (err) {
+            manejarError(res, err);
+        }
+    }
+
+    async getVentasPorDia(req, res) {
+        try {
+            res.json(await ReporteService.getVentasPorDia());
+        } catch (err) {
+            manejarError(res, err);
+        }
+    }
+
     async getPedidosPorEstado(req, res) {
         try {
             const reporte = await ReporteService.getPedidosPorEstado();

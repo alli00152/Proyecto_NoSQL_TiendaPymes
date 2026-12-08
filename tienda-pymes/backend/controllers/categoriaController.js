@@ -3,6 +3,7 @@
 const mongoose = require('mongoose');
 const categoriaService = require('../services/categoriaService');
 const manejarError = require('../utils/manejarError');
+const auditar = require('../utils/auditoria');
 
 class CategoriaController {
     async getCategorias(req, res) {
@@ -32,6 +33,7 @@ class CategoriaController {
     async createCategoria(req, res) {
         try {
             const categoria = await categoriaService.createCategoria(req.body);
+            await auditar({ usuarioId: req.usuario.id, ip: req.ip, operacion: 'CREAR_CATEGORIA', entidad: 'categorias', entidadId: categoria._id });
             res.status(201).json(categoria);
         } catch (error) {
             manejarError(res, error);
@@ -47,6 +49,7 @@ class CategoriaController {
             if (!categoria){
                 return res.status(404).json({ error: 'Categoría no encontrada' });
             }
+            await auditar({ usuarioId: req.usuario.id, ip: req.ip, operacion: 'ACTUALIZAR_CATEGORIA', entidad: 'categorias', entidadId: categoria._id });
             res.json(categoria);
         }catch (error) {
             manejarError(res, error);
@@ -62,6 +65,7 @@ class CategoriaController {
             if (!categoria){
                 return res.status(404).json({ error: 'Categoría no encontrada' });
             }
+            await auditar({ usuarioId: req.usuario.id, ip: req.ip, operacion: 'ELIMINAR_CATEGORIA', entidad: 'categorias', entidadId: categoria._id });
             res.json({ mensaje: 'Categoría eliminada correctamente' });
         }catch (error) {
             manejarError(res, error);

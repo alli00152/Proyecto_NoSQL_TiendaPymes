@@ -5,6 +5,7 @@ const Producto = require('../models/Producto');
 const Categoria = require('../models/Categoria');
 const Inventario = require('../models/Inventario');
 const Pedido = require('../models/Pedido');
+const Resena = require('../models/Resena');
 
 class ReporteService {
     // ¿Cuántos productos, categorías y pedidos hay en la base?
@@ -118,6 +119,37 @@ class ReporteService {
             { $project: { _id: 0, sku: 1, producto: '$producto.nombre', existencias: 1 } },
             // primero las más críticas
             { $sort: { existencias: 1 } },
+        ]);
+    }
+
+    // ¿Qué calificación promedio tiene cada producto reseñado?
+    async getResenasPorProducto() {
+        return await Resena.aggregate([
+            // agrupa las reseñas por producto: promedio de la calificacion y cuantas son
+            { $group: { _id: '$productoId', calificacionPromedio: { $avg: '$calificacion' }, resenas: { $sum: 1 } } },
+            // busca el nombre del producto
+            { $lookup: { from: 'productos', localField: '_id', foreignField: '_id', as: 'producto' } },
+            { $unwind: '$producto' },
+            { $project: { _id: 0, producto: '$producto.nombre', calificacionPromedio: { $round: ['$calificacionPromedio', 2] }, resenas: 1 } },
+            // las mejor calificadas primero
+            { $sort: { calificacionPromedio: -1, resenas: -1 } },
+        ]);
+    }
+
+    // ¿Cuánto se vendió cada día? Solo cuentan los pedidos pagados en adelante
+    async getVentasPorDia() {
+        return await Pedido.aggregate([
+            { $match: { estado: { $in: ['PAGADO', 'ENVIADO', 'ENTREGADO'] } } },
+            // agrupa por dia (texto AAAA-MM-DD): suma el total y cuenta los pedidos
+            {
+                $group: {
+                    _id: { $dateToString: { format: '%Y-%m-%d', date: '$creadoEn' } },
+                    pedidos: { $sum: 1 },
+                    total: { $sum: '$total' },
+                },
+            },
+            { $project: { _id: 0, dia: '$_id', pedidos: 1, total: 1 } },
+            { $sort: { dia: 1 } },
         ]);
     }
 

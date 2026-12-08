@@ -8,14 +8,18 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link href="styles.css" rel="stylesheet" />
 </head>
-<body class="bg-light">
-  <nav class="navbar navbar-dark bg-dark mb-4">
+<body class="bg-light" data-requiere="reportes:leer">
+  <nav class="navbar navbar-expand-md navbar-dark bg-tienda mb-4 shadow-sm">
     <div class="container">
-      <span class="navbar-brand mb-0 h1">Tienda Pymes · Reportes</span>
-      <div class="d-flex gap-2">
-        <a class="btn btn-sm btn-outline-light" href="categorias.html"><i class="fa-solid fa-tags me-1" aria-hidden="true"></i>Categorías</a>
-        <a class="btn btn-sm btn-outline-light" href="pedidos.html"><i class="fa-solid fa-cart-shopping me-1" aria-hidden="true"></i>Pedidos</a>
-        <a class="btn btn-sm btn-outline-light" href="index.html"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Volver a productos</a>
+      <a class="navbar-brand fw-semibold" href="tienda.html">
+        <i class="fa-solid fa-store me-2" aria-hidden="true"></i>Tienda Pymes
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+              aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menuPrincipal">
+        <ul class="navbar-nav ms-auto gap-md-1"></ul>
       </div>
     </div>
   </nav>
@@ -42,6 +46,12 @@
           <button type="button" class="btn btn-primary" data-reporte="pedidos-por-estado">
             <i class="fa-solid fa-receipt me-1" aria-hidden="true"></i>Pedidos por estado
           </button>
+          <button type="button" class="btn btn-primary" data-reporte="ventas-por-dia">
+            <i class="fa-solid fa-calendar-day me-1" aria-hidden="true"></i>Ventas por día
+          </button>
+          <button type="button" class="btn btn-primary" data-reporte="resenas-por-producto">
+            <i class="fa-solid fa-star me-1" aria-hidden="true"></i>Reseñas por producto
+          </button>
 
           <div class="d-flex gap-2 align-items-end">
             <div>
@@ -63,6 +73,7 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="auth.js"></script>
   <script src="reportes.js"></script>
 </body>
 </html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tienda Pymes - Mis pedidos</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="styles.css" rel="stylesheet" />
+</head>
+<body class="bg-light d-flex flex-column min-vh-100" data-requiere="pedidos:leer_propios" data-rol="cliente">
+
+  <nav class="navbar navbar-expand-md navbar-dark bg-tienda mb-4 shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-semibold" href="tienda.html">
+        <i class="fa-solid fa-store me-2" aria-hidden="true"></i>Tienda Pymes
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+              aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menuPrincipal">
+        <ul class="navbar-nav ms-auto gap-md-1"></ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container flex-grow-1">
+    <h1 class="h3 mb-3">Mis pedidos</h1>
+    <div id="mensaje"></div>
+    <div id="listaPedidos"></div>
+
+    <h2 class="h5 mt-4">Mis notificaciones</h2>
+    <ul class="list-group mb-4" id="listaNotificaciones"></ul>
+  </main>
+
+  <!-- Dialogo de pago -->
+  <div class="modal fade" id="modalPago" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog"><div class="modal-content">
+      <div class="modal-header"><h2 class="modal-title h5">Pagar pedido</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+      <div class="modal-body">
+        <p id="montoPago" class="fw-semibold"></p>
+        <label class="form-label" for="metodoPago">Método</label>
+        <select class="form-select mb-2" id="metodoPago">
+          <option value="TARJETA">Tarjeta</option>
+          <option value="SINPE">SINPE Móvil</option>
+          <option value="TRANSFERENCIA">Transferencia (se confirma al recibirla)</option>
+          <option value="EFECTIVO">Efectivo (se confirma al recibirlo)</option>
+        </select>
+        <div id="campoTarjeta">
+          <label class="form-label" for="numeroTarjeta">Número de tarjeta</label>
+          <input class="form-control" id="numeroTarjeta" inputmode="numeric" autocomplete="off" placeholder="4111 1111 1111 1111" />
+          <div class="form-text">Simulación: una tarjeta que termine en 0000 es rechazada. El número no se guarda.</div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-success" id="btnPagar">Pagar</button></div>
+    </div></div>
+  </div>
+
+  <!-- Dialogo de reseña -->
+  <div class="modal fade" id="modalResena" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog"><div class="modal-content">
+      <div class="modal-header"><h2 class="modal-title h5" id="tituloResena">Reseñar</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+      <div class="modal-body">
+        <label class="form-label" for="calificacion">Calificación</label>
+        <select class="form-select mb-2" id="calificacion">
+          <option value="5">5 - Excelente</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1 - Malo</option>
+        </select>
+        <label class="form-label" for="comentario">Comentario</label>
+        <textarea class="form-control" id="comentario" rows="3" maxlength="500"></textarea>
+      </div>
+      <div class="modal-footer"><button class="btn btn-primary" id="btnEnviarResena">Enviar reseña</button></div>
+    </div></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="auth.js"></script>
+  <script src="mis-pedidos.js"></script>
+</body>
+</html>

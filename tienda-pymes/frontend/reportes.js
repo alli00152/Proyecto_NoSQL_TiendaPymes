@@ -10,6 +10,8 @@ const TITULOS_REPORTE = {
   'precio-por-categoria': 'Precio por categoría',
   'stock-bajo': 'Stock bajo',
   'pedidos-por-estado': 'Pedidos por estado',
+  'ventas-por-dia': 'Ventas por día',
+  'resenas-por-producto': 'Reseñas por producto',
 };
 
 // Nombre legible de los campos que devuelven los reportes
@@ -27,11 +29,15 @@ const TITULOS_CAMPO = {
   sku: 'SKU',
   existencias: 'Existencias',
   estado: 'Estado',
+  dia: 'Día',
+  total: 'Total vendido',
+  resenas: 'Reseñas',
+  calificacionPromedio: 'Calificación promedio',
 };
 
 // Campos que son dinero: se muestran con ₡ y separador de miles.
 // Los demás números son cuentas (cantidad, stock) y van tal cual.
-const CAMPOS_MONTO = ['promedio', 'minimo', 'maximo'];
+const CAMPOS_MONTO = ['promedio', 'minimo', 'maximo', 'total'];
 
 // Busca un elemento del HTML por su id
 function $(id) {
